@@ -8,6 +8,8 @@ import com.vethd.backend.services.CurrentUserProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -103,11 +105,12 @@ class OwnerControllerTest {
                 .andExpect(jsonPath("$.phone").value("987654321"));
     }
 
-    @Test
-    void putMeRechazaUnTelefonoMuyCortoConBadRequest() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"123", "98765432", "9876543210", "887654321", "98765432a", "987 65432", "+51987654321"})
+    void putMeRechazaTelefonosQueNoSonCelularPeruanoConBadRequest(String telefono) throws Exception {
         mockMvc.perform(put("/api/propietarios/me")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"phone\":\"123\"}"))
+                        .content("{\"phone\":\"" + telefono + "\"}"))
                 .andExpect(status().isBadRequest());
 
         verify(ownerService, never()).updateProfile(any(), any());
